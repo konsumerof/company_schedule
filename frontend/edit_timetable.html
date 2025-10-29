@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование расписания</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✏️ Редактирование расписания</h1>
+            <p>Добавьте или обновите запись в расписании</p>
+        </div>
+
+        <div class="form-group">
+            <label for="timetableName">Timetable name:</label>
+            <input type="text" id="timetableName" placeholder="Название таблицы" />
+        </div>
+
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" placeholder="Имя пользователя" />
+        </div>
+
+        <div class="form-group">
+            <label for="days">Days:</label>
+            <input type="text" id="days" placeholder="Дни (например: 2024-01-15,2024-01-16)" />
+        </div>
+
+        <button class="btn" onclick="editTimetable()">Отправить</button>
+
+        <div id="loading" class="loading" style="display: none;">
+            Отправка данных...
+        </div>
+
+        <div id="responseContainer"></div>
+
+        <a href="hello.html" class="back-link">← Назад на главную</a>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+async function editTimetable() {
+    const timetable = document.getElementById('timetableName').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const days = document.getElementById('days').value.trim();
+    
+    if (!timetable || !username || !days) {
+        alert('Пожалуйста, заполните все поля');
+        return;
+    }
+
+    const loading = document.getElementById('loading');
+    const responseContainer = document.getElementById('responseContainer');
+    
+    loading.style.display = 'block';
+    responseContainer.innerHTML = '';
+
+    try {
+        const result = await ScheduleAPI.editTimetable(timetable, username, days);
+        
+        // Если мы здесь, значит статус 'success'
+        TableRenderer.showMessage(
+            `✅ Успешно! Действие: ${result.action}, Таблица: ${result.table}, Пользователь: ${result.username}`,
+            false,
+            'responseContainer'
+        );
+        
+    } catch (error) {
+        TableRenderer.showMessage(
+            `❌ ${error.message}`,
+            true,
+            'responseContainer'
+        );
+    } finally {
+        loading.style.display = 'none';
+    }
+}
+    </script>
+</body>
+</html>

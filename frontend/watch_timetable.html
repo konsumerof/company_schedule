@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Просмотр расписания</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👀 Просмотр расписания</h1>
+            <p>Введите название расписания для просмотра</p>
+        </div>
+
+        <div class="form-group">
+            <label for="timetableName">Название расписания:</label>
+            <input type="text" id="timetableName" placeholder="Например: administrators" />
+        </div>
+
+        <button class="btn" onclick="viewTimetable()">Просмотреть</button>
+
+        <div id="loading" class="loading" style="display: none;">
+            Загрузка данных...
+        </div>
+
+        <div id="tableContainer" class="table-container"></div>
+
+        <a href="hello.html" class="back-link">← Назад на главную</a>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        async function viewTimetable() {
+            const timetableName = document.getElementById('timetableName').value.trim();
+            
+            if (!timetableName) {
+                alert('Пожалуйста, введите название расписания');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const tableContainer = document.getElementById('tableContainer');
+            
+            loading.style.display = 'block';
+            tableContainer.innerHTML = '';
+
+            try {
+                const data = await ScheduleAPI.getTimetable(timetableName);
+                TableRenderer.renderTimetable(data, 'tableContainer');
+            } catch (error) {
+                TableRenderer.showMessage(error.message, true, 'tableContainer');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Добавляем обработчик нажатия Enter
+        document.getElementById('timetableName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                viewTimetable();
+            }
+        });
+    </script>
+</body>
+</html>

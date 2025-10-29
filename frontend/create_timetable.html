@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание расписания</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>➕ Создание расписания</h1>
+            <p>Создайте новую таблицу расписания</p>
+        </div>
+
+        <div class="form-group">
+            <label for="timetableName">Timetable name:</label>
+            <input type="text" id="timetableName" placeholder="Название новой таблицы" />
+        </div>
+
+        <button class="btn" onclick="createTimetable()">Создать</button>
+
+        <div id="loading" class="loading" style="display: none;">
+            Создание таблицы...
+        </div>
+
+        <div id="responseContainer"></div>
+
+        <a href="hello.html" class="back-link">← Назад на главную</a>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+async function createTimetable() {
+    const timetable = document.getElementById('timetableName').value.trim();
+    
+    if (!timetable) {
+        alert('Пожалуйста, введите название расписания');
+        return;
+    }
+
+    const loading = document.getElementById('loading');
+    const responseContainer = document.getElementById('responseContainer');
+    
+    loading.style.display = 'block';
+    responseContainer.innerHTML = '';
+
+    try {
+        const result = await ScheduleAPI.createTimetable(timetable);
+        
+        // Если мы здесь, значит статус 'success' (ошибки уже обработаны в ScheduleAPI)
+        TableRenderer.showMessage(
+            `✅ Успешно! ${result.message}`,
+            false,
+            'responseContainer'
+        );
+        
+    } catch (error) {
+        TableRenderer.showMessage(
+            `❌ ${error.message}`,
+            true,
+            'responseContainer'
+        );
+    } finally {
+        loading.style.display = 'none';
+    }
+}
+
+        // Добавляем обработчик нажатия Enter
+        document.getElementById('timetableName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                createTimetable();
+            }
+        });
+    </script>
+</body>
+</html>
